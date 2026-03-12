@@ -518,8 +518,6 @@ class TTSMIBackend:
                         ] = f"({self.devices[board_num].as_wh().get_local_coord().shelf_x}, {self.devices[board_num].as_wh().get_local_coord().shelf_y}, {self.devices[board_num].as_wh().get_local_coord().rack_x}, {self.devices[board_num].as_wh().get_local_coord().rack_y})"
                 else:
                     dev_info[field] = "N/A"
-            elif field == "dram_status":
-                dev_info[field] = self.get_dram_training_status(board_num)
             elif field == "dram_speed":
                 dev_info[field] = self.get_dram_speed(board_num)
             elif field == "pcie_speed":
@@ -574,6 +572,7 @@ class TTSMIBackend:
             "asic_temperature": f"{asic_temperature:4.1f}",
             "fan_speed": f"{fan_speed:3.0f}",
             "heartbeat": f"{timer_heartbeat}",
+            "dram_status": self.get_dram_training_status(board_num),
         }
         return chip_telemetry
 
@@ -602,7 +601,8 @@ class TTSMIBackend:
             "aiclk": f"{aiclk:4.0f}",
             "asic_temperature": f"{asic_temperature:4.1f}",
             "fan_speed": f"{fan_speed:3.0f}",
-            "heartbeat": f"{arc3_heartbeat}"
+            "heartbeat": f"{arc3_heartbeat}",
+            "dram_status": self.get_dram_training_status(board_num),
         }
 
         return chip_telemetry

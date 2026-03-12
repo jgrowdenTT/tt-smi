@@ -291,6 +291,14 @@ class TTSMI(App):
                             justify="center",
                         )
                     )
+                elif telem == "dram_status":
+                    device_row.append(
+                            Text(
+                                "Y" if val else "N",
+                                style=self.text_theme["text_green" if val else "attention"],
+                                justify="center",
+                            )
+                        )
                 else:
                     device_row.append(
                         Text(f"{val}", style=self.text_theme["text_green"], justify="center")

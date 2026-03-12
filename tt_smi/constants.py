@@ -107,6 +107,7 @@ TELEM_LIST = [
     "asic_temperature",
     "fan_speed",
     "heartbeat",
+    "dram_status",
 ]
 
 LIMITS = [
@@ -144,7 +145,6 @@ DEV_INFO_LIST = [
     "board_type",
     "board_id",
     "coords",
-    "dram_status",
     "dram_speed",
     "pcie_speed",
     "pcie_width",
@@ -178,7 +178,6 @@ INFO_TABLE_HEADER = [
     "Board Type",
     "Board ID",
     "Coords",
-    "DRAM Trained",
     "DRAM Speed",
     "Link Speed",
     "Link Width",
@@ -193,6 +192,7 @@ TELEMETRY_TABLE_HEADER = [
     "Core Temp (°C)",
     "Fan Speed (%)",
     "Heartbeat",
+    "DRAM Trained",
 ]
 
 FIRMWARES_TABLE_HEADER = [
