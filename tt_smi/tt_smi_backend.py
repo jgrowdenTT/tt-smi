@@ -34,14 +34,27 @@ from tt_smi.tt_smi_utils import (
     get_host_software_versions,
     get_fw_bundle_version
 )
-from tt_umd import (
-    TTDevice,
-    wormhole,
-    TelemetryTag,
-    ClusterDescriptor,
-    SmBusArcTelemetryReader,
-    ARCH,
-)
+
+# Conditional import of tt_umd - only imported when actually used (when use_umd is True)
+try:
+    from tt_umd import (
+        TTDevice,
+        wormhole,
+        TelemetryTag,
+        ClusterDescriptor,
+        SmBusArcTelemetryReader,
+        ARCH,
+    )
+except ImportError:
+    # Allow loading when tt_umd is not available (e.g., in QEMU environment with --use_luwen)
+    # These will only be used when self.use_umd is True
+    TTDevice = None
+    wormhole = None
+    TelemetryTag = None
+    ClusterDescriptor = None
+    SmBusArcTelemetryReader = None
+    ARCH = None
+
 from tt_tools_common.utils_common.system_utils import (
     get_host_info,
 )

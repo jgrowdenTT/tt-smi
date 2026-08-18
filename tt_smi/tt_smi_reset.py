@@ -18,11 +18,20 @@ from pyluwen import (
     run_wh_ubb_ipmi_reset,
     run_ubb_wait_for_driver_load,
 )
-from tt_umd import (
-    WarmReset,
-    PCIDevice,
-    TopologyDiscovery,
-)
+
+# Conditional import of tt_umd - only imported when actually used (when use_umd is True)
+try:
+    from tt_umd import (
+        WarmReset,
+        PCIDevice,
+        TopologyDiscovery,
+    )
+except ImportError:
+    # Allow loading when tt_umd is not available (e.g., in QEMU environment with --use_luwen)
+    WarmReset = None
+    PCIDevice = None
+    TopologyDiscovery = None
+
 from tt_tools_common.utils_common.tools_utils import (
     detect_chips_with_callback,
 )

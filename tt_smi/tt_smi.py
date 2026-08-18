@@ -21,9 +21,6 @@ from typing import List, Tuple, Union
 from importlib.resources import files
 from importlib.metadata import version
 from pyluwen import pci_scan
-from tt_umd import (
-    TopologyDiscovery,
-)
 from textual.app import App, ComposeResult
 from textual.css.query import NoMatches
 from textual.widgets import Footer, TabbedContent
@@ -34,14 +31,12 @@ from tt_tools_common.reset_common.reset_utils import (
     ResetType,
     parse_reset_input,
 )
-from tt_smi.tt_smi_backend import TTSMIBackend
 from tt_smi.tt_smi_utils import (
     check_is_galaxy,
     hex_to_semver_eth,
     hex_to_semver_m3_fw,
     is_vm,
 )
-from tt_smi.tt_smi_reset import pci_board_reset, glx_6u_trays_reset
 from tt_tools_common.utils_common.tools_utils import (
     detect_chips_with_callback,
 )
@@ -55,6 +50,10 @@ from tt_tools_common.ui_common.widgets import (
     TTHostCompatibilityMenu,
     TTHelperMenuBox,
 )
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tt_smi.tt_smi_backend import TTSMIBackend
 
 # Global variables
 TextualKeyBindings = List[Tuple[str, str, str]]
@@ -90,7 +89,7 @@ class TTSMI(App):
         app_name: str = "TT-SMI",
         app_version: str = version("tt_smi"),
         key_bindings: TextualKeyBindings = [],
-        backend: TTSMIBackend = None,
+        backend: "TTSMIBackend" = None,
         snapshot: bool = False,
         show_sidebar: bool = True,
     ) -> None:
@@ -689,7 +688,7 @@ def parse_args():
     return args
 
 
-def tt_smi_main(backend: TTSMIBackend, args):
+def tt_smi_main(backend: "TTSMIBackend", args):
     """
     Given a backend, handle all user args and run TT-SMI frontend.
 
@@ -758,6 +757,27 @@ def main():
     if not is_tty:
         # Suppress UMD log messages to be error only
         os.environ["TT_LOGGER_LEVEL"] = "error"
+
+    # When using --use_luwen, we need to avoid loading the incompatible tt_umd binary
+    # Create a dummy module to prevent import errors
+    if args.use_luwen and "tt_umd" not in sys.modules:
+        import types
+        tt_umd_dummy = types.ModuleType("tt_umd")
+        # Add dummy attributes to prevent AttributeErrors
+        tt_umd_dummy.TTDevice = None
+        tt_umd_dummy.wormhole = None
+        tt_umd_dummy.TelemetryTag = None
+        tt_umd_dummy.ClusterDescriptor = None
+        tt_umd_dummy.SmBusArcTelemetryReader = None
+        tt_umd_dummy.ARCH = type('ARCH', (), {'BLACKHOLE': None, 'WORMHOLE_B0': None})
+        tt_umd_dummy.WarmReset = None
+        tt_umd_dummy.PCIDevice = None
+        tt_umd_dummy.TopologyDiscovery = None
+        sys.modules["tt_umd"] = tt_umd_dummy
+
+    # Import backend modules here to avoid loading tt_umd when using --use_luwen
+    from tt_smi.tt_smi_backend import TTSMIBackend
+    from tt_smi.tt_smi_reset import pci_board_reset, glx_6u_trays_reset
 
     # Handle reset first, without setting up backend
     if args.reset is not None:
@@ -845,6 +865,7 @@ def main():
 
     try:
         if not args.use_luwen:
+            from tt_umd import TopologyDiscovery
             cluster_descriptor, devices = TopologyDiscovery.discover()
         else:
             cluster_descriptor = None
